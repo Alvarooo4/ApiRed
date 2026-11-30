@@ -79,3 +79,5 @@ Las tareas del proyecto se automatizan con **Just**. La comparativa con otras al
   ```bash
   just test
   ```
+
+La elección de las herramientas de test está justificada en [docs/eleccion-tests.md](docs/eleccion-tests.md).
