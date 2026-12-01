@@ -5,4 +5,4 @@ automatizar:
   fichero: justfile
   orden: just
 
-test: internal/bioma/coordenada_test.go
+test: internal/bioma/api_red_test.go
