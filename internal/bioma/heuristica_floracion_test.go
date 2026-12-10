@@ -2,45 +2,49 @@ package bioma
 
 import "testing"
 
-// Valores provisionales: sustituir por la heurística real del romero.
-var heuristicaRomero = HeuristicaFloracion{aguaIdeal: 30, temperaturaIdeal: 15}
+var heuristicaRomero = HeuristicaFloracion{aguaIdeal: 200, temperaturaIdeal: 16}
 
 func TestCondicionesAdecuadas(t *testing.T) {
-	periodo := meteorologiaDe(t, 40, 10, 20)
+	otono := meteorologiaDe(t, 250, 0, 0)
+	floracion := meteorologiaDe(t, 0, 8, 22)
 
-	if !heuristicaRomero.AdmiteMeteorologia(periodo) {
-		t.Errorf("con suficiente lluvia y temperatura media de 15 °C debería ser adecuado")
+	if !heuristicaRomero.AdmiteMeteorologia(otono, floracion) {
+		t.Errorf("con 250 mm en otoño y máximas de 22 °C el romero debería florecer")
 	}
 }
 
 func TestCondicionesEnElLimite(t *testing.T) {
-	periodo := meteorologiaDe(t, 30, 16, 20)
+	otono := meteorologiaDe(t, 200, 0, 0)
+	floracion := meteorologiaDe(t, 0, 5, 16)
 
-	if !heuristicaRomero.AdmiteMeteorologia(periodo) {
-		t.Errorf("con la lluvia justa y la temperatura media a 3 °C de la ideal debería ser adecuado")
+	if !heuristicaRomero.AdmiteMeteorologia(otono, floracion) {
+		t.Errorf("con 200 mm en otoño y máximas de 16 °C el romero debería florecer")
 	}
 }
 
-func TestLluviaInsuficiente(t *testing.T) {
-	periodo := meteorologiaDe(t, 29.9, 10, 20)
+func TestPocaLluviaEnOtono(t *testing.T) {
+	otono := meteorologiaDe(t, 199.9, 0, 0)
+	floracion := meteorologiaDe(t, 0, 8, 22)
 
-	if heuristicaRomero.AdmiteMeteorologia(periodo) {
-		t.Errorf("con menos lluvia de la necesaria no debería ser adecuado")
+	if heuristicaRomero.AdmiteMeteorologia(otono, floracion) {
+		t.Errorf("con menos de 200 mm en otoño el romero no debería florecer")
 	}
 }
 
 func TestDemasiadoFrio(t *testing.T) {
-	periodo := meteorologiaDe(t, 40, 5, 17)
+	otono := meteorologiaDe(t, 250, 0, 0)
+	floracion := meteorologiaDe(t, 0, 5, 15.9)
 
-	if heuristicaRomero.AdmiteMeteorologia(periodo) {
-		t.Errorf("con una temperatura media de 11 °C no debería ser adecuado")
+	if heuristicaRomero.AdmiteMeteorologia(otono, floracion) {
+		t.Errorf("con máximas por debajo de 16 °C el romero no debería florecer")
 	}
 }
 
 func TestDemasiadoCalor(t *testing.T) {
-	periodo := meteorologiaDe(t, 40, 14, 24)
+	otono := meteorologiaDe(t, 250, 0, 0)
+	floracion := meteorologiaDe(t, 0, 15, 30)
 
-	if heuristicaRomero.AdmiteMeteorologia(periodo) {
-		t.Errorf("con una temperatura media de 19 °C no debería ser adecuado")
+	if heuristicaRomero.AdmiteMeteorologia(otono, floracion) {
+		t.Errorf("con máximas de 30 °C la flor del romero se pasa enseguida")
 	}
 }

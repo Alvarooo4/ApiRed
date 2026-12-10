@@ -23,7 +23,7 @@ func (a ApiRed) HeuristicaDe(flor string) (HeuristicaFloracion, error) {
 	return heuristica, nil
 }
 
-func (a ApiRed) EsViable(coordenada CoordenadaDecimal, flor string, inicio, fin time.Time) (bool, error) {
+func (a ApiRed) EsViable(coordenada CoordenadaDecimal, flor string, anio int) (bool, error) {
 	heuristica, err := a.HeuristicaDe(flor)
 	if err != nil {
 		return false, err
@@ -32,9 +32,19 @@ func (a ApiRed) EsViable(coordenada CoordenadaDecimal, flor string, inicio, fin 
 	if !existe {
 		return false, ErrUbicacionSinClima
 	}
-	periodo, err := clima.MeteorologiaEntre(inicio, fin)
+	otono, err := clima.MeteorologiaEntre(
+		time.Date(anio-1, time.September, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(anio-1, time.November, 30, 0, 0, 0, 0, time.UTC),
+	)
 	if err != nil {
 		return false, err
 	}
-	return heuristica.AdmiteMeteorologia(periodo), nil
+	floracion, err := clima.MeteorologiaEntre(
+		time.Date(anio, time.March, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(anio, time.June, 30, 0, 0, 0, 0, time.UTC),
+	)
+	if err != nil {
+		return false, err
+	}
+	return heuristica.AdmiteMeteorologia(otono, floracion), nil
 }

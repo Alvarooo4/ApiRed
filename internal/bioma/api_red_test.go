@@ -6,9 +6,8 @@ import (
 	"time"
 )
 
-// Valores provisionales
 var (
-	heuristicaJara = HeuristicaFloracion{aguaIdeal: 50, temperaturaIdeal: 18}
+	heuristicaJara = HeuristicaFloracion{aguaIdeal: 200, temperaturaIdeal: 20}
 	chillon        = CoordenadaDecimal{latitudY: 38.79, longitudX: -4.87}
 	madrid         = CoordenadaDecimal{latitudY: 40.42, longitudX: -3.70}
 )
@@ -24,8 +23,10 @@ func apiRedDeChillon(t *testing.T) ApiRed {
 	apiRed := apiRedConFlores()
 	apiRed.climaPorCoordenada = map[CoordenadaDecimal]Clima{
 		chillon: {meteorologiaPorFecha: map[time.Time]Meteorologia{
-			dia10Marzo: meteorologiaDe(t, 20, 10, 20),
-			dia11Marzo: meteorologiaDe(t, 15, 9, 21),
+			time.Date(2025, time.October, 15, 0, 0, 0, 0, time.UTC):  meteorologiaDe(t, 120, 10, 22),
+			time.Date(2025, time.November, 10, 0, 0, 0, 0, time.UTC): meteorologiaDe(t, 100, 6, 15),
+			time.Date(2026, time.March, 10, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 0, 5, 17),
+			time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 4, 9, 21),
 		}},
 	}
 	return apiRed
@@ -51,29 +52,29 @@ func TestFlorSinHeuristica(t *testing.T) {
 }
 
 func TestViableParaElRomero(t *testing.T) {
-	viable, err := apiRedDeChillon(t).EsViable(chillon, "romero", dia10Marzo, dia11Marzo)
+	viable, err := apiRedDeChillon(t).EsViable(chillon, "romero", 2026)
 
 	if err != nil {
 		t.Fatalf("no esperaba error: %v", err)
 	}
 	if !viable {
-		t.Errorf("con 35 mm y una media de 15 °C el romero debería tener condiciones adecuadas")
+		t.Errorf("con 220 mm en otoño y máximas de 19 °C el romero debería florecer")
 	}
 }
 
 func TestNoViableParaLaJara(t *testing.T) {
-	viable, err := apiRedDeChillon(t).EsViable(chillon, "jara", dia10Marzo, dia11Marzo)
+	viable, err := apiRedDeChillon(t).EsViable(chillon, "jara", 2026)
 
 	if err != nil {
 		t.Fatalf("no esperaba error: %v", err)
 	}
 	if viable {
-		t.Errorf("con 35 mm la jara, que necesita 50 mm, no debería tener condiciones adecuadas")
+		t.Errorf("con máximas de 19 °C la jara, que necesita 20 °C, no debería florecer")
 	}
 }
 
 func TestViabilidadDeFlorSinHeuristica(t *testing.T) {
-	_, err := apiRedDeChillon(t).EsViable(chillon, "lavanda", dia10Marzo, dia11Marzo)
+	_, err := apiRedDeChillon(t).EsViable(chillon, "lavanda", 2026)
 
 	if !errors.Is(err, ErrFlorSinHeuristica) {
 		t.Errorf("esperaba ErrFlorSinHeuristica, obtuve %v", err)
@@ -81,15 +82,15 @@ func TestViabilidadDeFlorSinHeuristica(t *testing.T) {
 }
 
 func TestViabilidadDeUbicacionSinClima(t *testing.T) {
-	_, err := apiRedDeChillon(t).EsViable(madrid, "romero", dia10Marzo, dia11Marzo)
+	_, err := apiRedDeChillon(t).EsViable(madrid, "romero", 2026)
 
 	if !errors.Is(err, ErrUbicacionSinClima) {
 		t.Errorf("esperaba ErrUbicacionSinClima, obtuve %v", err)
 	}
 }
 
-func TestViabilidadDePeriodoSinDatos(t *testing.T) {
-	_, err := apiRedDeChillon(t).EsViable(chillon, "romero", dia20Marzo, dia20Marzo)
+func TestViabilidadDeAnioSinDatos(t *testing.T) {
+	_, err := apiRedDeChillon(t).EsViable(chillon, "romero", 2030)
 
 	if !errors.Is(err, ErrSinDatosEnPeriodo) {
 		t.Errorf("esperaba ErrSinDatosEnPeriodo, obtuve %v", err)
