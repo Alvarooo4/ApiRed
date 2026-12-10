@@ -56,10 +56,10 @@ Las opciones que hemos mirado:
 - **Framework:** el paquete `testing`.
 - **Test runner:** `go test`, lanzado con `just test`.
 
-## Cómo cumplen los tests los principios F.I.R.S.T.
+## Decisiones tomadas por F.I.R.S.T.
 
-- **Fast (rápidos):** ningún test lee ficheros, usa la red ni espera a nada; solo crean datos en memoria y llaman a funciones del paquete. Cada test tarda menos de una centésima de segundo, y `just test` los pasa todos en menos de un segundo, contando la compilación.
-- **Independent (independientes):** cada test prepara sus propios datos. Por ejemplo, `climaDeMarzo(t)` y `apiRedDeChillon(t)` crean un clima o una `ApiRed` nuevos en cada llamada. Los valores que comparten varios tests, como `heuristicaRomero` o las fechas de marzo, solo se leen y ningún test los modifica. Así el orden da igual y cualquier test se puede lanzar solo con `go test -run NombreDelTest ./...`.
-- **Repeatable (repetibles):** dan siempre el mismo resultado, en cualquier máquina. No usan la fecha actual ni números aleatorios, y las fechas de los datos son fijas y en UTC. Como Go recorre los mapas en un orden distinto cada vez, al sumar decimales puede cambiar la última cifra; por eso esos resultados se comparan con un margen mínimo (`casiIgual`).
-- **Self-validating (autoevaluables):** cada test decide por sí mismo si pasa o falla con `t.Errorf` o `t.Fatalf`, y el mensaje dice qué se esperaba y qué ha salido. Los casos de error comprueban con `errors.Is` que sale justo el error esperado, no uno cualquiera. No hace falta mirar ninguna salida a mano.
-- **Timely (a tiempo):** cada funcionalidad se ha subido en el mismo commit que sus tests, enlazado a su issue: coordenadas (#56), meteorología (#59), clima de un periodo (#60), heurística (#21), flor sin heurística (#23) y consulta de viabilidad (#18). No se ha seguido TDD estricto, porque los tests no se escribieron antes que el código, pero ninguna función ha llegado al repositorio sin sus tests.
+- **Fast:** los datos de los tests se crean en memoria, sin leer ficheros ni usar la red. Los 23 tests pasan en menos de un segundo con `just test`.
+- **Independent:** cada test crea su propio clima o su propia `ApiRed` con `climaDeMarzo(t)` o `apiRedDeChillon(t)`, así que se puede lanzar cualquiera suelto con `go test -run`.
+- **Repeatable:** las fechas son fijas y en UTC, y no se usa la fecha actual. Como Go recorre los mapas en un orden distinto cada vez, las medias se comparan con `casiIgual` para que la última cifra decimal no haga fallar el test.
+- **Self-validating:** cada test termina en `t.Errorf` o `t.Fatalf` diciendo qué esperaba y qué salió, y los errores se comprueban con `errors.Is` para asegurar que es justo el esperado.
+- **Timely:** cada función se subió en el mismo commit que sus tests. No fue TDD estricto, porque los tests no se escribieron antes que el código.
