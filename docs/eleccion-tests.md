@@ -13,44 +13,42 @@ Cuando hablamos de herramientas de test en realidad hay tres cosas distintas, y 
 - En la documentación oficial de Go (go.dev), incluida su FAQ.
 - En la sección *Testing* de la lista awesome-go.
 - En la documentación de herramientas que se apoyan en `go test`, para los test runners alternativos como gotestsum.
-- En pkg.go.dev, para ver cuántos proyectos usan cada biblioteca y cuándo sacó su última versión.
+- En pkg.go.dev, para ver qué funciones ofrece cada biblioteca para comparar decimales y errores.
 
 ## Qué le pedimos a una herramienta
 
-Para darla por buena tiene que cumplir esto:
+Los criterios salen de lo que comprueban nuestros tests:
 
-1. **Que siga viva:** que haya sacado alguna versión en el último año.
-2. **Que no escriba en la carpeta del código:** en el objetivo 5 los tests se ejecutarán en un contenedor donde no se puede escribir en la carpeta de los fuentes. Si la herramienta guarda algo, tiene que poder hacerlo en otro sitio.
-3. **Que meta pocas dependencias:** cuantas menos añada al proyecto, mejor.
-4. **Que se pueda lanzar con Just:** con una sola orden desde la tarea `test`.
-5. **Que los fallos se entiendan:** que cuando un test falle se vea claro qué se esperaba y qué ha salido.
+1. **Comparar decimales con margen:** la meteorología de un periodo saca medias de temperaturas, y al sumar decimales la última cifra puede variar. Hay que poder comprobar que dos números son casi iguales, no idénticos.
+2. **Saber qué error ha salido:** varias funciones devuelven un error concreto, como `ErrUbicacionSinClima`, y el test tiene que distinguirlo de cualquier otro.
 
 ## Biblioteca de aserciones
 
 Las opciones que hemos mirado:
 
-- **Ninguna, solo lo que trae Go:** se comprueba con un `if` y, si algo falla, se avisa con `t.Errorf`. Para los errores se usa `errors.Is`. No añade ninguna dependencia.
-- **testify/assert:** la más usada. Tiene funciones como `assert.Equal` o `assert.ErrorIs`, pero añade una dependencia al proyecto.
-- **matryer/is:** muy pequeña y con pocas funciones, pero no saca versión desde mayo de 2022, así que no cumple el criterio de que siga viva.
-- **Gomega:** sigue el estilo BDD, así que se lee casi como una frase (`Expect(x).To(Equal(y))`). Está pensada para ir junto a Ginkgo y trae varias dependencias.
+- **Ninguna, solo lo que trae Go ([testing](https://pkg.go.dev/testing)):** los decimales se comparan con [math.Abs](https://pkg.go.dev/math#Abs) y un margen, y los errores con [errors.Is](https://pkg.go.dev/errors#Is). Cumple los dos.
+- **[testify/assert](https://github.com/stretchr/testify):** tiene `assert.InDelta` y `assert.ErrorIs`. Cumple los dos.
+- **[go-cmp](https://github.com/google/go-cmp):** con `cmpopts.EquateApprox` y `cmpopts.EquateErrors`. Cumple los dos.
+- **[Gomega](https://github.com/onsi/gomega):** con `BeNumerically("~", ...)` y `MatchError`. Cumple los dos, pero está pensada para ir con Ginkgo.
+- **[matryer/is](https://github.com/matryer/is):** `is.Equal` solo mira si son exactamente iguales, así que no sirve para los decimales.
 
-**Elección: no usar ninguna biblioteca.** La propia FAQ de Go explica que el lenguaje no trae aserciones a propósito: prefiere que los resultados se comprueben con código normal y que los mensajes de error sean útiles. Ahora mismo los tests del proyecto hacen comprobaciones sencillas, así que una biblioteca solo nos metería una dependencia sin aportar nada. Además, esta opción cumple todos los criterios. Si más adelante los tests empiezan a repetir muchas comparaciones, nos lo replantearemos, y la candidata sería testify/assert, que es la que mejor cumple los criterios de las demás.
+**Elección: no usar ninguna biblioteca.** Todas menos matryer/is cubren lo que necesitamos, así que ninguna nos da algo que no tengamos ya. Nuestros tests solo hacen esos dos tipos de comprobación: los errores se miran con `errors.Is` y los decimales con `casiIgual`, una función de tres líneas que usa un margen de 1e-9.
 
 ## Framework de test
 
-Las opciones eran el paquete `testing`, Ginkgo y testify/suite.
+Las opciones eran el paquete [testing](https://pkg.go.dev/testing), [Ginkgo](https://github.com/onsi/ginkgo) y [testify/suite](https://pkg.go.dev/github.com/stretchr/testify/suite).
 
-**Elección: `testing`.** Viene con Go, permite subtests y preparar datos, y es lo que usan `go test` y el resto de herramientas. Ginkgo obliga a usar su propia orden y a meter también Gomega, y testify/suite añade una dependencia que no necesitamos.
+**Elección: `testing`.** Nuestros tests crean sus datos en memoria al empezar y no tienen nada que deshacer al acabar, así que no nos hacen falta las suites de testify/suite, que sirven para preparar y limpiar un estado compartido. Ginkgo obliga a escribir los tests en estilo BDD y a usar su propia orden. Con `testing` basta con funciones de ayuda como `climaDeMarzo(t)`, que con `t.Helper()` hacen que un fallo apunte a la línea del test.
 
 ## Test runner
 
 Las opciones que hemos mirado:
 
-- **`go test`:** viene con Go.
-- **gotestsum:** por debajo usa `go test`, pero muestra la salida más ordenada. Hay que instalarlo aparte y su última versión es de septiembre de 2025, así que se queda justo fuera del criterio de que siga viva.
-- **La orden `ginkgo`:** solo tiene sentido si usas Ginkgo como framework.
+- **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** busca, compila y lanza los tests del paquete `testing`.
+- **[gotestsum](https://github.com/gotestyourself/gotestsum):** en realidad no lanza los tests por su cuenta: ejecuta `go test` y muestra su salida más ordenada.
+- **La orden `ginkgo`:** solo tiene sentido si se usa Ginkgo como framework.
 
-**Elección: `go test`.** No hay que instalar nada, se lanza con `just test` y no escribe nada en la carpeta del código. Lo que guarda va a una caché cuya ubicación marca la variable `GOCACHE`, y esa ruta se puede cambiar en el contenedor del objetivo 5. gotestsum solo mejoraría cómo se ve la salida, a cambio de instalar una herramienta más que además lleva más de un año sin versión nueva.
+**Elección: `go test`.** Al usar `testing` como framework, es el que ejecuta los tests de verdad: gotestsum solo le cambia la presentación a su salida, y `ginkgo` es para otro framework. Se lanza con `just test`.
 
 ## En resumen
 
