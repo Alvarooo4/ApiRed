@@ -5,7 +5,6 @@ import (
 	"testing"
 )
 
-// Valores provisionales: sustituir por los de un día real.
 const (
 	lluviaDiaReal         = 2.4
 	temperaturaMinDiaReal = 4.1
