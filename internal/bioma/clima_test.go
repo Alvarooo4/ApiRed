@@ -7,7 +7,6 @@ import (
 	"time"
 )
 
-// Valores provisionales: sustituir por datos reales.
 var (
 	dia10Marzo = time.Date(2026, time.March, 10, 0, 0, 0, 0, time.UTC)
 	dia11Marzo = time.Date(2026, time.March, 11, 0, 0, 0, 0, time.UTC)
