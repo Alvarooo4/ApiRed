@@ -10,6 +10,13 @@ var (
 	ErrUbicacionSinClima = errors.New("no hay datos de clima para esa ubicación")
 )
 
+const (
+	inicioOtono     = time.September
+	finOtono        = time.November
+	inicioFloracion = time.March
+	finFloracion    = time.June
+)
+
 type ApiRed struct {
 	climaPorCoordenada map[CoordenadaDecimal]Clima
 	heuristicaPorFlor  map[string]HeuristicaFloracion
@@ -33,15 +40,15 @@ func (a ApiRed) EsViable(coordenada CoordenadaDecimal, flor string, anio int) (b
 		return false, ErrUbicacionSinClima
 	}
 	otono, err := clima.MeteorologiaEntre(
-		time.Date(anio-1, time.September, 1, 0, 0, 0, 0, time.UTC),
-		time.Date(anio-1, time.November, 30, 0, 0, 0, 0, time.UTC),
+		time.Date(anio-1, inicioOtono, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(anio-1, finOtono, 30, 0, 0, 0, 0, time.UTC),
 	)
 	if err != nil {
 		return false, err
 	}
 	floracion, err := clima.MeteorologiaEntre(
-		time.Date(anio, time.March, 1, 0, 0, 0, 0, time.UTC),
-		time.Date(anio, time.June, 30, 0, 0, 0, 0, time.UTC),
+		time.Date(anio, inicioFloracion, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(anio, finFloracion, 30, 0, 0, 0, 0, time.UTC),
 	)
 	if err != nil {
 		return false, err
