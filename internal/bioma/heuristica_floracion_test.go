@@ -2,7 +2,7 @@ package bioma
 
 import "testing"
 
-var heuristicaRomero = HeuristicaFloracion{aguaIdeal: 200, temperaturaIdeal: 16}
+var heuristicaRomero = HeuristicaFloracion{lluviaMinimaOtono: 200, temperaturaMinimaFloracion: 16}
 
 func TestCondicionesAdecuadas(t *testing.T) {
 	otono := meteorologiaDe(t, 250, 0, 0)

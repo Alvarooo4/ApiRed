@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	heuristicaJara = HeuristicaFloracion{aguaIdeal: 200, temperaturaIdeal: 20}
+	heuristicaJara = HeuristicaFloracion{lluviaMinimaOtono: 200, temperaturaMinimaFloracion: 20}
 	chillon        = CoordenadaDecimal{latitudY: 38.79, longitudX: -4.87}
 	madrid         = CoordenadaDecimal{latitudY: 40.42, longitudX: -3.70}
 )
