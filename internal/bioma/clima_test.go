@@ -14,9 +14,9 @@ var (
 	dia20Marzo = time.Date(2026, time.March, 20, 0, 0, 0, 0, time.UTC)
 )
 
-func meteorologiaDe(t *testing.T, lluvia, temperaturaMin, temperaturaMax float64) Meteorologia {
+func meteorologiaDe(t *testing.T, lluvia, temperaturaMax float64) Meteorologia {
 	t.Helper()
-	meteorologia, err := NuevaMeteorologia(lluvia, temperaturaMin, temperaturaMax)
+	meteorologia, err := NuevaMeteorologia(lluvia, temperaturaMax)
 	if err != nil {
 		t.Fatalf("datos de prueba incorrectos: %v", err)
 	}
@@ -25,9 +25,9 @@ func meteorologiaDe(t *testing.T, lluvia, temperaturaMin, temperaturaMax float64
 
 func climaDeMarzo(t *testing.T) Clima {
 	return Clima{meteorologiaPorFecha: map[time.Time]Meteorologia{
-		dia10Marzo: meteorologiaDe(t, 2.4, 4.1, 16.8),
-		dia11Marzo: meteorologiaDe(t, 0, 5.0, 18.0),
-		dia12Marzo: meteorologiaDe(t, 7.6, 6.2, 14.0),
+		dia10Marzo: meteorologiaDe(t, 2.4, 16.8),
+		dia11Marzo: meteorologiaDe(t, 0, 18.0),
+		dia12Marzo: meteorologiaDe(t, 7.6, 14.0),
 	}}
 }
 
@@ -44,9 +44,6 @@ func TestMeteorologiaDeUnPeriodo(t *testing.T) {
 	if !casiIgual(periodo.aguaLlovida, 2.4) {
 		t.Errorf("lluvia acumulada: esperaba 2.4, obtuve %v", periodo.aguaLlovida)
 	}
-	if !casiIgual(periodo.temperaturaMin, 4.55) {
-		t.Errorf("media de las mínimas: esperaba 4.55, obtuve %v", periodo.temperaturaMin)
-	}
 	if !casiIgual(periodo.temperaturaMax, 17.4) {
 		t.Errorf("media de las máximas: esperaba 17.4, obtuve %v", periodo.temperaturaMax)
 	}
@@ -59,7 +56,6 @@ func TestMeteorologiaDeUnSoloDia(t *testing.T) {
 		t.Fatalf("no esperaba error: %v", err)
 	}
 	if !casiIgual(periodo.aguaLlovida, 7.6) ||
-		!casiIgual(periodo.temperaturaMin, 6.2) ||
 		!casiIgual(periodo.temperaturaMax, 14.0) {
 		t.Errorf("meteorología incorrecta: %+v", periodo)
 	}
