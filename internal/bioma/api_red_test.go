@@ -27,6 +27,7 @@ func apiRedDeChillon(t *testing.T) ApiRed {
 			time.Date(2025, time.November, 10, 0, 0, 0, 0, time.UTC): meteorologiaDe(t, 100, 6, 15),
 			time.Date(2026, time.March, 10, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 0, 5, 17),
 			time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 4, 9, 21),
+			time.Date(2026, time.October, 1, 0, 0, 0, 0, time.UTC):   meteorologiaDe(t, 50, 12, 25),
 		}},
 	}
 	return apiRed
@@ -91,6 +92,14 @@ func TestViabilidadDeUbicacionSinClima(t *testing.T) {
 
 func TestViabilidadDeAnioSinDatos(t *testing.T) {
 	_, err := apiRedDeChillon(t).EsViable(chillon, "romero", 2030)
+
+	if !errors.Is(err, ErrSinDatosEnPeriodo) {
+		t.Errorf("esperaba ErrSinDatosEnPeriodo, obtuve %v", err)
+	}
+}
+
+func TestViabilidadSinDatosDeFloracion(t *testing.T) {
+	_, err := apiRedDeChillon(t).EsViable(chillon, "romero", 2027)
 
 	if !errors.Is(err, ErrSinDatosEnPeriodo) {
 		t.Errorf("esperaba ErrSinDatosEnPeriodo, obtuve %v", err)
