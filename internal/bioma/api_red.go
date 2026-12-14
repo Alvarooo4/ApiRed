@@ -2,11 +2,12 @@ package bioma
 
 import (
 	"errors"
+	"fmt"
 	"time"
 )
 
 var (
-	ErrFlorSinHeuristica = errors.New("no hay heurística registrada para esa flor")
+	ErrFlorSinHeuristica = errors.New("flor sin heurística registrada")
 	ErrUbicacionSinClima = errors.New("no hay datos de clima para esa ubicación")
 )
 
@@ -25,7 +26,7 @@ type ApiRed struct {
 func (a ApiRed) HeuristicaDe(flor string) (HeuristicaFloracion, error) {
 	heuristica, existe := a.heuristicaPorFlor[flor]
 	if !existe {
-		return HeuristicaFloracion{}, ErrFlorSinHeuristica
+		return HeuristicaFloracion{}, fmt.Errorf("%w: %s", ErrFlorSinHeuristica, flor)
 	}
 	return heuristica, nil
 }
