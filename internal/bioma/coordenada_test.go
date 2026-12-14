@@ -6,7 +6,7 @@ import (
 )
 
 func TestCoordenadaValida(t *testing.T) {
-	coordenada, err := NuevaCoordenadaDecimal(38.79, -4.87)
+	coordenada, err := NewCoordenadaDecimal(38.79, -4.87)
 
 	if err != nil {
 		t.Fatalf("no esperaba error: %v", err)
@@ -17,7 +17,7 @@ func TestCoordenadaValida(t *testing.T) {
 }
 
 func TestCoordenadaRedondeadaACentesimas(t *testing.T) {
-	coordenada, err := NuevaCoordenadaDecimal(38.7900001, -4.8699999)
+	coordenada, err := NewCoordenadaDecimal(38.7900001, -4.8699999)
 
 	if err != nil {
 		t.Fatalf("no esperaba error: %v", err)
@@ -41,7 +41,7 @@ func TestCoordenadaFueraDeRango(t *testing.T) {
 
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
-			_, err := NuevaCoordenadaDecimal(caso.latitud, caso.longitud)
+			_, err := NewCoordenadaDecimal(caso.latitud, caso.longitud)
 
 			if !errors.Is(err, caso.esperado) {
 				t.Errorf("esperaba %v, obtuve %v", caso.esperado, err)

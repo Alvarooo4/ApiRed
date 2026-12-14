@@ -2,24 +2,25 @@ package bioma
 
 import (
 	"errors"
+	"fmt"
 	"math"
 )
 
 var (
-	ErrLatitudFueraDeRango  = errors.New("la latitud debe estar entre -90 y 90")
-	ErrLongitudFueraDeRango = errors.New("la longitud debe estar entre -180 y 180")
+	ErrLatitudFueraDeRango  = errors.New("latitud fuera de [-90, 90]")
+	ErrLongitudFueraDeRango = errors.New("longitud fuera de [-180, 180]")
 )
 
 const centesimas = 100
 
 type CoordenadaDecimal struct{ latitudY, longitudX float64 }
 
-func NuevaCoordenadaDecimal(latitud, longitud float64) (CoordenadaDecimal, error) {
+func NewCoordenadaDecimal(latitud, longitud float64) (CoordenadaDecimal, error) {
 	if latitud < -90 || latitud > 90 {
-		return CoordenadaDecimal{}, ErrLatitudFueraDeRango
+		return CoordenadaDecimal{}, fmt.Errorf("%w: %v", ErrLatitudFueraDeRango, latitud)
 	}
 	if longitud < -180 || longitud > 180 {
-		return CoordenadaDecimal{}, ErrLongitudFueraDeRango
+		return CoordenadaDecimal{}, fmt.Errorf("%w: %v", ErrLongitudFueraDeRango, longitud)
 	}
 	return CoordenadaDecimal{
 		latitudY:  redondearACentesimas(latitud),
