@@ -7,6 +7,13 @@ type HeuristicaFloracion struct {
 	temperaturaMinimaFloracion float64
 }
 
+func NewHeuristicaFloracion(lluviaMinimaOtono, temperaturaMinimaFloracion float64) HeuristicaFloracion {
+	return HeuristicaFloracion{
+		lluviaMinimaOtono:          lluviaMinimaOtono,
+		temperaturaMinimaFloracion: temperaturaMinimaFloracion,
+	}
+}
+
 func (h HeuristicaFloracion) AdmiteMeteorologia(otono, floracion Meteorologia) bool {
 	llovioEnOtono := otono.aguaLlovida >= h.lluviaMinimaOtono
 	floreceConElCalor := floracion.temperaturaMax >= h.temperaturaMinimaFloracion
