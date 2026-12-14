@@ -24,11 +24,11 @@ func meteorologiaDe(t *testing.T, lluvia, temperaturaMax float64) Meteorologia {
 }
 
 func climaDeMarzo(t *testing.T) Clima {
-	return Clima{meteorologiaPorFecha: map[time.Time]Meteorologia{
+	return NewClima(map[time.Time]Meteorologia{
 		dia10Marzo: meteorologiaDe(t, 2.4, 16.8),
 		dia11Marzo: meteorologiaDe(t, 0, 18.0),
 		dia12Marzo: meteorologiaDe(t, 7.6, 14.0),
-	}}
+	})
 }
 
 func casiIgual(a, b float64) bool {
