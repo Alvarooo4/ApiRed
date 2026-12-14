@@ -1,17 +1,20 @@
 package bioma
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
-var ErrLluviaNegativa = errors.New("la lluvia no puede ser negativa")
+var ErrLluviaNegativa = errors.New("lluvia negativa")
 
 type Meteorologia struct {
 	aguaLlovida    float64
 	temperaturaMax float64
 }
 
-func NuevaMeteorologia(aguaLlovida, temperaturaMax float64) (Meteorologia, error) {
+func NewMeteorologia(aguaLlovida, temperaturaMax float64) (Meteorologia, error) {
 	if aguaLlovida < 0 {
-		return Meteorologia{}, ErrLluviaNegativa
+		return Meteorologia{}, fmt.Errorf("%w: %v", ErrLluviaNegativa, aguaLlovida)
 	}
 	return Meteorologia{
 		aguaLlovida:    aguaLlovida,

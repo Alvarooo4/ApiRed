@@ -33,5 +33,5 @@ func (c Clima) MeteorologiaEntre(inicio, fin time.Time) (Meteorologia, error) {
 	if dias == 0 {
 		return Meteorologia{}, ErrSinDatosEnPeriodo
 	}
-	return NuevaMeteorologia(lluviaAcumulada, sumaMaximas/float64(dias))
+	return NewMeteorologia(lluviaAcumulada, sumaMaximas/float64(dias))
 }

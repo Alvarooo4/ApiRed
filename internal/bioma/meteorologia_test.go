@@ -11,7 +11,7 @@ const (
 )
 
 func TestMeteorologiaValida(t *testing.T) {
-	meteorologia, err := NuevaMeteorologia(lluviaDiaReal, temperaturaMaxDiaReal)
+	meteorologia, err := NewMeteorologia(lluviaDiaReal, temperaturaMaxDiaReal)
 
 	if err != nil {
 		t.Fatalf("no esperaba error: %v", err)
@@ -22,7 +22,7 @@ func TestMeteorologiaValida(t *testing.T) {
 }
 
 func TestMeteorologiaSinLluvia(t *testing.T) {
-	_, err := NuevaMeteorologia(0, temperaturaMaxDiaReal)
+	_, err := NewMeteorologia(0, temperaturaMaxDiaReal)
 
 	if err != nil {
 		t.Errorf("un día sin lluvia debería ser válido: %v", err)
@@ -30,7 +30,7 @@ func TestMeteorologiaSinLluvia(t *testing.T) {
 }
 
 func TestLluviaNegativa(t *testing.T) {
-	_, err := NuevaMeteorologia(-1, temperaturaMaxDiaReal)
+	_, err := NewMeteorologia(-1, temperaturaMaxDiaReal)
 
 	if !errors.Is(err, ErrLluviaNegativa) {
 		t.Errorf("esperaba ErrLluviaNegativa, obtuve %v", err)

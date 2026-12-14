@@ -16,7 +16,7 @@ var (
 
 func meteorologiaDe(t *testing.T, lluvia, temperaturaMax float64) Meteorologia {
 	t.Helper()
-	meteorologia, err := NuevaMeteorologia(lluvia, temperaturaMax)
+	meteorologia, err := NewMeteorologia(lluvia, temperaturaMax)
 	if err != nil {
 		t.Fatalf("datos de prueba incorrectos: %v", err)
 	}
