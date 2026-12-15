@@ -7,7 +7,7 @@ import (
 
 const (
 	lluviaDiaReal         = 2.4
-	temperaturaMaxDiaReal = 16.8
+	temperaturaMaxDiaReal = 16.9
 )
 
 func TestMeteorologiaValida(t *testing.T) {
