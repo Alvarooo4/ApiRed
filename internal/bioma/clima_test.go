@@ -3,15 +3,15 @@ package bioma
 import (
 	"errors"
 	"math"
+	"os"
 	"testing"
 	"time"
 )
 
 var (
-	dia10Marzo = time.Date(2026, time.March, 10, 0, 0, 0, 0, time.UTC)
-	dia11Marzo = time.Date(2026, time.March, 11, 0, 0, 0, 0, time.UTC)
-	dia12Marzo = time.Date(2026, time.March, 12, 0, 0, 0, 0, time.UTC)
-	dia20Marzo = time.Date(2026, time.March, 20, 0, 0, 0, 0, time.UTC)
+	diaSinRegistro = time.Date(2010, time.March, 30, 0, 0, 0, 0, time.UTC)
+	dia12Abril     = time.Date(2010, time.April, 12, 0, 0, 0, 0, time.UTC)
+	dia13Abril     = time.Date(2010, time.April, 13, 0, 0, 0, 0, time.UTC)
 )
 
 func meteorologiaDe(t *testing.T, lluvia, temperaturaMax float64) Meteorologia {
@@ -23,12 +23,21 @@ func meteorologiaDe(t *testing.T, lluvia, temperaturaMax float64) Meteorologia {
 	return meteorologia
 }
 
-func climaDeMarzo(t *testing.T) Clima {
-	return NewClima(map[time.Time]Meteorologia{
-		dia10Marzo: meteorologiaDe(t, 2.4, 16.8),
-		dia11Marzo: meteorologiaDe(t, 0, 18.0),
-		dia12Marzo: meteorologiaDe(t, 7.6, 14.0),
-	})
+func climaDeAlmaden(t *testing.T, temporadas ...string) Clima {
+	t.Helper()
+	var registros [][]byte
+	for _, temporada := range temporadas {
+		contenido, err := os.ReadFile("testdata/almaden-" + temporada + ".json")
+		if err != nil {
+			t.Fatalf("no se puede leer el fichero de AEMET: %v", err)
+		}
+		registros = append(registros, contenido)
+	}
+	clima, err := NewClima(registros...)
+	if err != nil {
+		t.Fatalf("no esperaba error: %v", err)
+	}
+	return clima
 }
 
 func casiIgual(a, b float64) bool {
@@ -36,33 +45,33 @@ func casiIgual(a, b float64) bool {
 }
 
 func TestMeteorologiaDeUnPeriodo(t *testing.T) {
-	periodo, err := climaDeMarzo(t).MeteorologiaEntre(dia10Marzo, dia11Marzo)
+	periodo, err := climaDeAlmaden(t, "floracion-2010").MeteorologiaEntre(dia12Abril, dia13Abril)
 
 	if err != nil {
 		t.Fatalf("no esperaba error: %v", err)
 	}
-	if !casiIgual(periodo.aguaLlovida, 2.4) {
-		t.Errorf("lluvia acumulada: esperaba 2.4, obtuve %v", periodo.aguaLlovida)
+	if !casiIgual(periodo.aguaLlovida, 3.4) {
+		t.Errorf("lluvia acumulada: esperaba 3.4, obtuve %v", periodo.aguaLlovida)
 	}
-	if !casiIgual(periodo.temperaturaMax, 17.4) {
-		t.Errorf("media de las máximas: esperaba 17.4, obtuve %v", periodo.temperaturaMax)
+	if !casiIgual(periodo.temperaturaMax, 20.25) {
+		t.Errorf("media de las máximas: esperaba 20.25, obtuve %v", periodo.temperaturaMax)
 	}
 }
 
 func TestMeteorologiaDeUnSoloDia(t *testing.T) {
-	periodo, err := climaDeMarzo(t).MeteorologiaEntre(dia12Marzo, dia12Marzo)
+	periodo, err := climaDeAlmaden(t, "floracion-2010").MeteorologiaEntre(dia13Abril, dia13Abril)
 
 	if err != nil {
 		t.Fatalf("no esperaba error: %v", err)
 	}
-	if !casiIgual(periodo.aguaLlovida, 7.6) ||
-		!casiIgual(periodo.temperaturaMax, 14.0) {
+	if !casiIgual(periodo.aguaLlovida, 2.4) ||
+		!casiIgual(periodo.temperaturaMax, 16.9) {
 		t.Errorf("meteorología incorrecta: %+v", periodo)
 	}
 }
 
 func TestPeriodoSinDatos(t *testing.T) {
-	_, err := climaDeMarzo(t).MeteorologiaEntre(dia20Marzo, dia20Marzo)
+	_, err := climaDeAlmaden(t, "floracion-2010").MeteorologiaEntre(diaSinRegistro, diaSinRegistro)
 
 	if !errors.Is(err, ErrSinDatosEnPeriodo) {
 		t.Errorf("esperaba ErrSinDatosEnPeriodo, obtuve %v", err)
@@ -70,9 +79,28 @@ func TestPeriodoSinDatos(t *testing.T) {
 }
 
 func TestPeriodoInvertido(t *testing.T) {
-	_, err := climaDeMarzo(t).MeteorologiaEntre(dia12Marzo, dia10Marzo)
+	_, err := climaDeAlmaden(t, "floracion-2010").MeteorologiaEntre(dia13Abril, dia12Abril)
 
 	if !errors.Is(err, ErrPeriodoInvertido) {
 		t.Errorf("esperaba ErrPeriodoInvertido, obtuve %v", err)
+	}
+}
+
+func TestRegistrosIncorrectos(t *testing.T) {
+	casos := map[string]string{
+		"no es JSON":        `sin datos`,
+		"fecha incorrecta":  `[{"fecha": "13/04/2010", "prec": "2,4", "tmax": "16,9"}]`,
+		"lluvia sin número": `[{"fecha": "2010-04-13", "prec": "mucha", "tmax": "16,9"}]`,
+		"lluvia negativa":   `[{"fecha": "2010-04-13", "prec": "-2,4", "tmax": "16,9"}]`,
+		"máxima sin número": `[{"fecha": "2010-04-13", "prec": "2,4", "tmax": "calor"}]`,
+	}
+	for nombre, registros := range casos {
+		t.Run(nombre, func(t *testing.T) {
+			_, err := NewClima([]byte(registros))
+
+			if err == nil {
+				t.Errorf("esperaba un error con los registros %s", registros)
+			}
+		})
 	}
 }

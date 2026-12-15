@@ -1,8 +1,11 @@
 package bioma
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -15,8 +18,38 @@ type Clima struct {
 	meteorologiaPorFecha map[time.Time]Meteorologia
 }
 
-func NewClima(meteorologiaPorFecha map[time.Time]Meteorologia) Clima {
-	return Clima{meteorologiaPorFecha: meteorologiaPorFecha}
+func NewClima(registrosDeAEMET ...[]byte) (Clima, error) {
+	clima := Clima{meteorologiaPorFecha: make(map[time.Time]Meteorologia)}
+	for _, registros := range registrosDeAEMET {
+		var dias []map[string]string
+		if err := json.Unmarshal(registros, &dias); err != nil {
+			return Clima{}, err
+		}
+		for _, dia := range dias {
+			if err := clima.anotarDia(dia); err != nil {
+				return Clima{}, fmt.Errorf("día %s: %w", dia["fecha"], err)
+			}
+		}
+	}
+	return clima, nil
+}
+
+func (c Clima) anotarDia(dia map[string]string) error {
+	if dia["prec"] == "" || dia["tmax"] == "" {
+		return nil
+	}
+	fecha, errFecha := time.Parse(time.DateOnly, dia["fecha"])
+	lluvia, errLluvia := strconv.ParseFloat(strings.Replace(dia["prec"], ",", ".", 1), 64)
+	maxima, errMaxima := strconv.ParseFloat(strings.Replace(dia["tmax"], ",", ".", 1), 64)
+	if err := errors.Join(errFecha, errLluvia, errMaxima); err != nil {
+		return err
+	}
+	meteorologia, err := NewMeteorologia(lluvia, maxima)
+	if err != nil {
+		return err
+	}
+	c.meteorologiaPorFecha[fecha] = meteorologia
+	return nil
 }
 
 func (c Clima) MeteorologiaEntre(inicio, fin time.Time) (Meteorologia, error) {

@@ -3,12 +3,11 @@ package bioma
 import (
 	"errors"
 	"testing"
-	"time"
 )
 
 var (
 	heuristicaJara = NewHeuristicaFloracion(300, 20)
-	chillon        = CoordenadaDecimal{latitudY: 38.79, longitudX: -4.87}
+	almaden        = CoordenadaDecimal{latitudY: 38.78, longitudX: -4.85}
 	madrid         = CoordenadaDecimal{latitudY: 40.42, longitudX: -3.70}
 )
 
@@ -19,15 +18,10 @@ func apiRedConFlores() ApiRed {
 	})
 }
 
-func apiRedDeChillon(t *testing.T) ApiRed {
+func apiRedDeAlmaden(t *testing.T, temporadas ...string) ApiRed {
+	t.Helper()
 	climaPorCoordenada := map[CoordenadaDecimal]Clima{
-		chillon: NewClima(map[time.Time]Meteorologia{
-			time.Date(2025, time.October, 15, 0, 0, 0, 0, time.UTC):  meteorologiaDe(t, 220, 22),
-			time.Date(2025, time.November, 10, 0, 0, 0, 0, time.UTC): meteorologiaDe(t, 100, 15),
-			time.Date(2026, time.March, 10, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 0, 17),
-			time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 4, 21),
-			time.Date(2026, time.October, 1, 0, 0, 0, 0, time.UTC):   meteorologiaDe(t, 50, 25),
-		}),
+		almaden: climaDeAlmaden(t, temporadas...),
 	}
 	return NewApiRed(climaPorCoordenada, apiRedConFlores().heuristicaPorFlor)
 }
@@ -51,30 +45,42 @@ func TestFlorSinHeuristica(t *testing.T) {
 	}
 }
 
-func TestViableParaElRomero(t *testing.T) {
-	viable, err := apiRedDeChillon(t).EsViable(chillon, "romero", 2026)
+func TestViableEnUnAnioLluvioso(t *testing.T) {
+	apiRed := apiRedDeAlmaden(t, "otono-2009", "invierno-2010", "floracion-2010")
 
-	if err != nil {
-		t.Fatalf("no esperaba error: %v", err)
-	}
-	if !viable {
-		t.Errorf("con 324 mm entre otoño y primavera y máximas de 19 °C el romero debería florecer")
+	for _, flor := range []string{"romero", "jara"} {
+		t.Run(flor, func(t *testing.T) {
+			viable, err := apiRed.EsViable(almaden, flor, 2010)
+
+			if err != nil {
+				t.Fatalf("no esperaba error: %v", err)
+			}
+			if !viable {
+				t.Errorf("con los 319 mm de la temporada 2009/10 debería florecer")
+			}
+		})
 	}
 }
 
-func TestNoViableParaLaJara(t *testing.T) {
-	viable, err := apiRedDeChillon(t).EsViable(chillon, "jara", 2026)
+func TestNoViableEnUnAnioSeco(t *testing.T) {
+	apiRed := apiRedDeAlmaden(t, "otono-2022", "invierno-2023", "floracion-2023")
 
-	if err != nil {
-		t.Fatalf("no esperaba error: %v", err)
-	}
-	if viable {
-		t.Errorf("con máximas de 19 °C la jara, que necesita 20 °C, no debería florecer")
+	for _, flor := range []string{"romero", "jara"} {
+		t.Run(flor, func(t *testing.T) {
+			viable, err := apiRed.EsViable(almaden, flor, 2023)
+
+			if err != nil {
+				t.Fatalf("no esperaba error: %v", err)
+			}
+			if viable {
+				t.Errorf("con los 74,4 mm de la temporada 2022/23 no debería florecer")
+			}
+		})
 	}
 }
 
 func TestViabilidadDeFlorSinHeuristica(t *testing.T) {
-	_, err := apiRedDeChillon(t).EsViable(chillon, "lavanda", 2026)
+	_, err := apiRedDeAlmaden(t, "floracion-2010").EsViable(almaden, "lavanda", 2010)
 
 	if !errors.Is(err, ErrFlorSinHeuristica) {
 		t.Errorf("esperaba ErrFlorSinHeuristica, obtuve %v", err)
@@ -82,15 +88,15 @@ func TestViabilidadDeFlorSinHeuristica(t *testing.T) {
 }
 
 func TestViabilidadDeUbicacionSinClima(t *testing.T) {
-	_, err := apiRedDeChillon(t).EsViable(madrid, "romero", 2026)
+	_, err := apiRedDeAlmaden(t, "floracion-2010").EsViable(madrid, "romero", 2010)
 
 	if !errors.Is(err, ErrUbicacionSinClima) {
 		t.Errorf("esperaba ErrUbicacionSinClima, obtuve %v", err)
 	}
 }
 
-func TestViabilidadDeAnioSinDatos(t *testing.T) {
-	_, err := apiRedDeChillon(t).EsViable(chillon, "romero", 2030)
+func TestViabilidadSinDatosDeOtono(t *testing.T) {
+	_, err := apiRedDeAlmaden(t, "floracion-2010").EsViable(almaden, "romero", 2010)
 
 	if !errors.Is(err, ErrSinDatosEnPeriodo) {
 		t.Errorf("esperaba ErrSinDatosEnPeriodo, obtuve %v", err)
@@ -98,7 +104,7 @@ func TestViabilidadDeAnioSinDatos(t *testing.T) {
 }
 
 func TestViabilidadSinDatosDeFloracion(t *testing.T) {
-	_, err := apiRedDeChillon(t).EsViable(chillon, "romero", 2027)
+	_, err := apiRedDeAlmaden(t, "otono-2009").EsViable(almaden, "romero", 2010)
 
 	if !errors.Is(err, ErrSinDatosEnPeriodo) {
 		t.Errorf("esperaba ErrSinDatosEnPeriodo, obtuve %v", err)
