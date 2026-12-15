@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	heuristicaJara = NewHeuristicaFloracion(200, 20)
+	heuristicaJara = NewHeuristicaFloracion(300, 20)
 	chillon        = CoordenadaDecimal{latitudY: 38.79, longitudX: -4.87}
 	madrid         = CoordenadaDecimal{latitudY: 40.42, longitudX: -3.70}
 )
@@ -22,7 +22,7 @@ func apiRedConFlores() ApiRed {
 func apiRedDeChillon(t *testing.T) ApiRed {
 	climaPorCoordenada := map[CoordenadaDecimal]Clima{
 		chillon: NewClima(map[time.Time]Meteorologia{
-			time.Date(2025, time.October, 15, 0, 0, 0, 0, time.UTC):  meteorologiaDe(t, 120, 22),
+			time.Date(2025, time.October, 15, 0, 0, 0, 0, time.UTC):  meteorologiaDe(t, 220, 22),
 			time.Date(2025, time.November, 10, 0, 0, 0, 0, time.UTC): meteorologiaDe(t, 100, 15),
 			time.Date(2026, time.March, 10, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 0, 17),
 			time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC):    meteorologiaDe(t, 4, 21),
@@ -58,7 +58,7 @@ func TestViableParaElRomero(t *testing.T) {
 		t.Fatalf("no esperaba error: %v", err)
 	}
 	if !viable {
-		t.Errorf("con 220 mm en otoño y máximas de 19 °C el romero debería florecer")
+		t.Errorf("con 324 mm entre otoño y primavera y máximas de 19 °C el romero debería florecer")
 	}
 }
 
