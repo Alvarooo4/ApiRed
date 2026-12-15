@@ -12,8 +12,10 @@ var (
 )
 
 const (
-	inicioOtono     = time.September
-	finOtono        = time.November
+	inicioOtono     = time.October
+	finOtono        = time.December
+	inicioPrimavera = time.March
+	finPrimavera    = time.April
 	inicioFloracion = time.March
 	finFloracion    = time.June
 )
@@ -49,7 +51,14 @@ func (a ApiRed) EsViable(coordenada CoordenadaDecimal, flor string, anio int) (b
 	}
 	otono, err := clima.MeteorologiaEntre(
 		time.Date(anio-1, inicioOtono, 1, 0, 0, 0, 0, time.UTC),
-		time.Date(anio-1, finOtono, 30, 0, 0, 0, 0, time.UTC),
+		time.Date(anio-1, finOtono, 31, 0, 0, 0, 0, time.UTC),
+	)
+	if err != nil {
+		return false, err
+	}
+	primavera, err := clima.MeteorologiaEntre(
+		time.Date(anio, inicioPrimavera, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(anio, finPrimavera, 30, 0, 0, 0, 0, time.UTC),
 	)
 	if err != nil {
 		return false, err
@@ -61,5 +70,5 @@ func (a ApiRed) EsViable(coordenada CoordenadaDecimal, flor string, anio int) (b
 	if err != nil {
 		return false, err
 	}
-	return heuristica.AdmiteMeteorologia(otono, floracion), nil
+	return heuristica.AdmiteMeteorologia(otono, primavera, floracion), nil
 }
