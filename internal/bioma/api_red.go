@@ -20,16 +20,16 @@ const (
 	finFloracion    = time.June
 )
 
-type ApiRed struct {
-	climaPorCoordenada map[CoordenadaDecimal]Clima
-	heuristicaPorFlor  map[string]HeuristicaFloracion
-}
-
 func NewApiRed(climaPorCoordenada map[CoordenadaDecimal]Clima, heuristicaPorFlor map[string]HeuristicaFloracion) ApiRed {
 	return ApiRed{
 		climaPorCoordenada: climaPorCoordenada,
 		heuristicaPorFlor:  heuristicaPorFlor,
 	}
+}
+
+type ApiRed struct {
+	climaPorCoordenada map[CoordenadaDecimal]Clima
+	heuristicaPorFlor  map[string]HeuristicaFloracion
 }
 
 func (a ApiRed) HeuristicaDe(flor string) (HeuristicaFloracion, error) {
