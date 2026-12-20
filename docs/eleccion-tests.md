@@ -6,7 +6,7 @@
 - En la sección *Testing* de la lista [awesome-go](https://github.com/avelino/awesome-go#testing).
 - En pkg.go.dev, para ver qué funciones ofrece cada biblioteca para comparar decimales y errores.
 
-Las pruebas se hacen con un test del proyecto, `TestMeteorologiaDeUnPeriodo`, escrito con cada opción en una copia del proyecto fuera del repositorio, para no añadir dependencias. Los tiempos se miden con hyperfine sobre `go test -count=1`, con 3 ejecuciones de calentamiento y 30 de medida. `-count=1` hace que Go no use la caché y ejecute el test de verdad cada vez.
+Las pruebas se hacen con un test del proyecto, `TestMeteorologiaDeUnPeriodo`, escrito con cada opción en una copia del proyecto fuera del repositorio, para no añadir dependencias. Los tiempos se miden con hyperfine sobre `go test -count=1`, con 3 ejecuciones de calentamiento y 30 de medida. `-count=1` hace que Go no use la caché y ejecute el test de verdad cada vez. Para el test runner se lanzan todos los tests del paquete `internal/bioma`, porque lo que se compara es la orden que los ejecuta.
 
 ## Biblioteca de aserciones
 
@@ -62,12 +62,25 @@ Las pruebas se hacen con un test del proyecto, `TestMeteorologiaDeUnPeriodo`, es
 
 ## Test runner
 
-Las opciones son:
+### Criterios
 
-- **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** busca, compila y lanza los tests escritos con `testing`.
-- **La orden [ginkgo](https://onsi.github.io/ginkgo/#ginkgo-cli-overview):** está pensada para lanzar suites de Ginkgo.
+1. **Lo que tarda en lanzar los tests (la F de F.I.R.S.T.).**
 
-**Elección: `go test`.** Al quedarnos con `testing` como framework, es la orden que los ejecuta, y se lanza con `just test`.
+### Opciones
+
+- **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** viene con Go; busca, compila y lanza los tests escritos con `testing`.
+- **La orden [ginkgo](https://onsi.github.io/ginkgo/#ginkgo-cli-overview):** pensada para las suites de Ginkgo, pero también lanza los tests escritos con `testing` sin cambiarlos.
+
+### Prueba
+
+![Tiempo de go test y ginkgo](../media/medicion-runner.png)
+
+- **go test:** 1,643 ± 0,113 s.
+- **ginkgo:** 2,577 ± 0,551 s.
+
+### Elección
+
+**`go test`, lanzado con `just test`.** Es el más rápido: tarda 0,93 s menos que `ginkgo`, y la diferencia es mayor que lo que varía cada medida.
 
 ## En resumen
 
