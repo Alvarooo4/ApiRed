@@ -81,9 +81,3 @@ Las pruebas se hacen con un test del proyecto, `TestMeteorologiaDeUnPeriodo`, es
 ### Elección
 
 **`go test`, lanzado con `just test`.** Es el más rápido: tarda 0,93 s menos que `ginkgo`, y la diferencia es mayor que lo que varía cada medida.
-
-## En resumen
-
-- **Aserciones:** ninguna biblioteca; comprobamos con `if`, `t.Errorf` y `errors.Is`.
-- **Framework:** el paquete `testing`.
-- **Test runner:** `go test`, lanzado con `just test`.
