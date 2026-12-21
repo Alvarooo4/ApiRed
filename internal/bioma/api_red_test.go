@@ -79,6 +79,23 @@ func TestNoViableEnUnAnioSeco(t *testing.T) {
 	}
 }
 
+func TestViableConCoordenadasCasiIguales(t *testing.T) {
+	apiRed := apiRedDeAlmaden(t, "otono-2009", "invierno-2010", "floracion-2010")
+	cercaDeAlmaden, err := NewCoordenadaDecimal(38.7800001, -4.8499999)
+	if err != nil {
+		t.Fatalf("no esperaba error: %v", err)
+	}
+
+	viable, err := apiRed.EsViable(cercaDeAlmaden, "romero", 2010)
+
+	if err != nil {
+		t.Fatalf("debería encontrar el clima de Almadén: %v", err)
+	}
+	if !viable {
+		t.Errorf("debería dar el mismo resultado que en Almadén")
+	}
+}
+
 func TestViabilidadDeFlorSinHeuristica(t *testing.T) {
 	_, err := apiRedDeAlmaden(t, "floracion-2010").EsViable(almaden, "lavanda", 2010)
 
