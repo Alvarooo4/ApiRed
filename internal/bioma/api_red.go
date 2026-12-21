@@ -6,6 +6,18 @@ import (
 	"time"
 )
 
+type ApiRed struct {
+	climaPorCoordenada map[CoordenadaDecimal]Clima
+	heuristicaPorFlor  map[string]HeuristicaFloracion
+}
+
+func NewApiRed(climaPorCoordenada map[CoordenadaDecimal]Clima, heuristicaPorFlor map[string]HeuristicaFloracion) ApiRed {
+	return ApiRed{
+		climaPorCoordenada: climaPorCoordenada,
+		heuristicaPorFlor:  heuristicaPorFlor,
+	}
+}
+
 var (
 	ErrFlorSinHeuristica = errors.New("flor sin heurística registrada")
 	ErrUbicacionSinClima = errors.New("ubicación sin datos de clima")
@@ -19,18 +31,6 @@ const (
 	inicioFloracion = time.March
 	finFloracion    = time.June
 )
-
-func NewApiRed(climaPorCoordenada map[CoordenadaDecimal]Clima, heuristicaPorFlor map[string]HeuristicaFloracion) ApiRed {
-	return ApiRed{
-		climaPorCoordenada: climaPorCoordenada,
-		heuristicaPorFlor:  heuristicaPorFlor,
-	}
-}
-
-type ApiRed struct {
-	climaPorCoordenada map[CoordenadaDecimal]Clima
-	heuristicaPorFlor  map[string]HeuristicaFloracion
-}
 
 func (a ApiRed) HeuristicaDe(flor string) (HeuristicaFloracion, error) {
 	heuristica, existe := a.heuristicaPorFlor[flor]
