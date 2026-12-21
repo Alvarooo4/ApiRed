@@ -38,25 +38,25 @@ Las pruebas se hacen con un test del proyecto, `TestMeteorologiaDeUnPeriodo`, es
 
 ### Criterios
 
-1. **Que cada test se pueda lanzar solo y en paralelo con los demás (la I de F.I.R.S.T.):** así se comprueba que ningún test depende de otro.
-2. **Lo que tarda el test (la F de F.I.R.S.T.):** decide entre los que cumplan el primero.
+1. **Lo que tarda el test (la F de F.I.R.S.T.).**
 
 ### Opciones
 
-- **[testing](https://pkg.go.dev/testing):** viene con Go. Lanza tests sueltos con `go test -run` y en paralelo con `t.Parallel()`. Cumple el primero.
-- **[Ginkgo](https://github.com/onsi/ginkgo):** tests en estilo BDD con `Describe` e `It`. Se lanzan con `go test` o con su orden `ginkgo`, que los ejecuta en paralelo con `ginkgo -p`. Cumple el primero.
-- **[testify/suite](https://pkg.go.dev/github.com/stretchr/testify/suite):** agrupa los tests en suites con preparación y limpieza comunes, pero no admite tests en paralelo ([issue #934](https://github.com/stretchr/testify/issues/934)). No cumple el primero.
+- **[testing](https://pkg.go.dev/testing):** viene con Go, y cada test es una función.
+- **[Ginkgo](https://github.com/onsi/ginkgo):** tests en estilo BDD con `Describe` e `It`.
+- **[testify/suite](https://pkg.go.dev/github.com/stretchr/testify/suite):** agrupa los tests en suites con preparación y limpieza comunes.
 
 ### Prueba
 
-![Tiempo de testing y Ginkgo](../media/medicion-framework.png)
+![Tiempo de testing, Ginkgo y testify/suite](../media/medicion-framework.png)
 
-- **testing:** 1,324 ± 0,098 s.
-- **Ginkgo:** 1,906 ± 0,355 s.
+- **testing:** 2,577 ± 0,127 s.
+- **Ginkgo:** 2,183 ± 0,037 s.
+- **testify/suite:** 4,784 ± 0,391 s.
 
 ### Elección
 
-**`testing`.** Es el más rápido: tarda 0,58 s menos que Ginkgo, y la diferencia es mayor que lo que varía cada medida.
+**`testing`.** testify/suite queda descartado porque tarda casi el doble. Ginkgo tarda 0,39 s menos que `testing`, pero es una biblioteca externa y en el proyecto solo usamos lo que trae Go.
 
 ## Test runner
 
