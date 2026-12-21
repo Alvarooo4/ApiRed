@@ -12,17 +12,15 @@ Las pruebas se hacen con un test del proyecto, `TestMeteorologiaDeUnPeriodo`, es
 
 ### Criterios
 
-1. **Que el propio test marque el fallo (la S de F.I.R.S.T.):** si algo no coincide, el test tiene que quedar como fallido sin mirar nada a mano.
-2. **Comparar decimales con margen:** la meteorología de un periodo saca la media de las máximas, y al sumar decimales la última cifra puede variar. Hay que poder comprobar que dos números son casi iguales, no idénticos.
-3. **Saber qué error ha salido:** las funciones devuelven errores como `ErrUbicacionSinClima` con el dato que falla añadido, y el test tiene que reconocer el error aunque lleve ese dato.
-4. **Lo que tarda el test (la F de F.I.R.S.T.):** decide entre las que cumplan los tres primeros.
+1. **Comparar decimales con margen:** la meteorología de un periodo saca la media de las máximas, y al sumar decimales la última cifra puede variar. Hay que poder comprobar que dos números son casi iguales, no idénticos.
+2. **Lo que tarda el test (la F de F.I.R.S.T.):** decide entre las que cumplan el primero.
 
 ### Opciones
 
-- **Ninguna, solo lo que trae Go ([testing](https://pkg.go.dev/testing)):** el fallo se marca con `t.Errorf`, los decimales se comparan con [math.Abs](https://pkg.go.dev/math#Abs) y un margen, y los errores con [errors.Is](https://pkg.go.dev/errors#Is). Cumple los tres primeros.
-- **[testify/assert](https://github.com/stretchr/testify):** tiene `assert.InDelta` y `assert.ErrorIs`. Cumple los tres primeros.
-- **[Gomega](https://github.com/onsi/gomega):** con `BeNumerically("~", ...)` y `MatchError`, y se puede usar sin Ginkgo con `NewWithT(t)`. Cumple los tres primeros.
-- **[matryer/is](https://github.com/matryer/is):** `is.Equal` solo mira si son exactamente iguales, así que no cumple el segundo.
+- **Ninguna, solo lo que trae Go ([testing](https://pkg.go.dev/testing)):** los decimales se comparan con [math.Abs](https://pkg.go.dev/math#Abs) y un margen. Cumple el primero.
+- **[testify/assert](https://github.com/stretchr/testify):** los compara con `assert.InDelta`. Cumple el primero.
+- **[Gomega](https://github.com/onsi/gomega):** los compara con `BeNumerically("~", ...)`, y se puede usar sin Ginkgo con `NewWithT(t)`. Cumple el primero.
+- **[matryer/is](https://github.com/matryer/is):** `is.Equal` solo mira si son exactamente iguales, así que no cumple el primero.
 
 ### Prueba
 
